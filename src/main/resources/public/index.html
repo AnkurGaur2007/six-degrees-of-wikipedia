@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Degrees of Wikipedia</title>
+<meta name="description" content="Finds the shortest link path between two Wikipedia articles and measures how much bidirectional BFS saves over plain BFS.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/scenes.css">
+<link rel="stylesheet" href="css/solver.css">
+</head>
+<body data-theme="dark">
+
+<a class="skip-link" href="#slate">Skip to the solver</a>
+
+<div class="preloader" id="preloader">
+  <div class="preloader__inner">
+    <p class="preloader__label mono">LOADING GRAPH</p>
+    <p class="preloader__counter mono" id="preloader-counter">000</p>
+    <p class="preloader__status mono" id="preloader-status">connecting to the local solver</p>
+    <p class="preloader__error mono" id="preloader-error" role="alert" hidden></p>
+    <button class="btn btn--ghost" id="preloader-retry" type="button" hidden>RETRY</button>
+    <p class="preloader__skip mono">click or press any key to skip</p>
+  </div>
+</div>
+
+<div class="letterbox" aria-hidden="true">
+  <div class="letterbox__bar letterbox__bar--top"></div>
+  <div class="letterbox__bar letterbox__bar--bottom"></div>
+</div>
+
+<canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
+<canvas class="grain" id="grain" width="256" height="256" aria-hidden="true"></canvas>
+
+<header class="hud" id="hud" aria-hidden="true">
+  <div class="hud__blend">
+    <div class="hud__tl mono"><span id="hud-timecode">00:00:00:00</span></div>
+    <div class="hud__rail hud__rail--left"></div>
+    <div class="hud__rail hud__rail--right">
+      <p class="hud__railtag mono">SCROLL VEL</p>
+      <div class="hud__hist" id="hud-hist"></div>
+    </div>
+    <div class="hud__horizon" id="hud-horizon"></div>
+    <div class="hud__cross" aria-hidden="true"></div>
+    <div class="hud__focus" id="hud-focus"><span class="hud__focus-label mono">LOCK</span></div>
+  </div>
+  <div class="hud__solid">
+    <span class="rec" id="rec"><span class="rec__dot"></span><span class="mono">REC</span></span>
+    <span class="hud__badge mono" id="hud-badge">DATA</span>
+  </div>
+  <svg class="hud__bracket hud__bracket--tl" viewBox="0 0 28 28" aria-hidden="true"><path d="M27 1H1v26"/></svg>
+  <svg class="hud__bracket hud__bracket--tr" viewBox="0 0 28 28" aria-hidden="true"><path d="M1 1h26v26"/></svg>
+  <svg class="hud__bracket hud__bracket--bl" viewBox="0 0 28 28" aria-hidden="true"><path d="M1 1v26h26"/></svg>
+  <svg class="hud__bracket hud__bracket--br" viewBox="0 0 28 28" aria-hidden="true"><path d="M27 27H1V1"/></svg>
+</header>
+
+<main class="scenes" id="scenes">
+
+  <section class="scene scene--hero" id="hero" data-scene="1" data-scene-name="INTRO">
+    <div class="hero__stage">
+      <p class="hero__eyebrow mono">A SHORTEST-PATH SOLVER / LOCAL GRAPH</p>
+      <h1 class="logotype" id="logotype">Six Degrees of Wikipedia</h1>
+      <p class="hero__tagline mono" id="hero-tagline"></p>
+      <div class="hero__foot">
+        <p class="hero__subline mono" id="hero-subline">reading graph…</p>
+        <p class="hero__cue mono"><span>SCROLL</span><span class="hero__cue-line" aria-hidden="true"></span></p>
+      </div>
+    </div>
+    <div class="cut" id="cut" aria-hidden="true"></div>
+  </section>
+
+  <section class="scene scene--premise" id="premise" data-scene="2" data-scene-name="PREMISE">
+    <div class="wrap">
+      <p class="kicker mono">01 / THE QUESTION</p>
+      <h2 class="premise__q" id="premise-q">How many clicks between any two articles?</h2>
+      <div class="premise__stats">
+        <svg class="premise__line" id="premise-line" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <path class="premise__path" pathLength="1" d="M8 150 C 180 60, 300 180, 500 110 S 820 40, 992 96"/>
+        </svg>
+        <div class="stat">
+          <p class="stat__num" id="stat-articles">0</p>
+          <p class="stat__label mono">ARTICLES</p>
+        </div>
+        <div class="stat">
+          <p class="stat__num" id="stat-links">0</p>
+          <p class="stat__label mono">LINKS</p>
+        </div>
+        <div class="stat">
+          <p class="stat__num" id="stat-degree">0</p>
+          <p class="stat__label mono">AVG LINKS PER ARTICLE</p>
+        </div>
+      </div>
+      <p class="premise__note mono" id="premise-note"></p>
+    </div>
+  </section>
+
+  <section class="scene scene--slate" id="slate" data-scene="3" data-scene-name="SLATE">
+    <div class="wrap">
+      <div class="clapper" aria-hidden="true"><div class="clapper__bar" id="clapper-bar"></div></div>
+      <p class="kicker mono">02 / SLATE</p>
+      <h2 class="slate__title" id="slate-title" tabindex="-1">Set the two articles</h2>
+      <form class="slate__form" id="solve-form" novalidate>
+        <div class="field">
+          <label class="mono" for="f-from">FROM</label>
+          <input id="f-from" name="from" list="sug-from" autocomplete="off" spellcheck="false" placeholder="Chain_Start or a /wiki/ URL" required>
+          <datalist id="sug-from"></datalist>
+        </div>
+        <div class="field">
+          <label class="mono" for="f-to">TO</label>
+          <input id="f-to" name="to" list="sug-to" autocomplete="off" spellcheck="false" placeholder="Zoë" required>
+          <datalist id="sug-to"></datalist>
+        </div>
+        <div class="field field--depth">
+          <label class="mono" for="f-depth">DEPTH</label>
+          <input id="f-depth" name="depth" type="number" min="1" max="20" step="1" value="12">
+        </div>
+        <div class="slate__buttons">
+          <button class="btn btn--action" id="btn-action" type="submit">ACTION</button>
+          <button class="btn btn--shuffle" id="btn-shuffle" type="button">SHUFFLE</button>
+          <label class="mono sr-only" for="shuffle-distance">Random pair distance</label>
+          <select class="mono select" id="shuffle-distance">
+            <option value="any">ANY</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+      </form>
+      <p class="slate__hint mono" id="slate-hint">Titles resolve exactly, or through a redirect alias. Keyboard: Tab, then Enter on ACTION.</p>
+      <div class="slate__results" id="slate-results" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <section class="scene scene--two" id="two-ways" data-scene="4" data-scene-name="TWO WAYS">
+    <div class="wrap two__head">
+      <p class="kicker mono">03 / TWO WAYS TO SEARCH</p>
+      <h2 class="two__title">One searches outward.<br>The other meets in the middle.</h2>
+      <p class="two__pair mono" id="two-pair">—</p>
+    </div>
+    <p class="two__empty mono" id="two-empty" hidden>This graph is too small for a showcase: run on a larger graph.</p>
+    <div class="two__split" id="two-split">
+      <div class="two__pane two__pane--bfs">
+        <p class="two__tag mono">STANDARD BFS <span>ONE FRONT</span></p>
+        <canvas class="two__canvas" id="viz-bfs" aria-hidden="true"></canvas>
+        <p class="two__count mono"><b id="count-bfs">0</b> NODES EXPANDED</p>
+      </div>
+      <div class="two__verdict">
+        <p class="two__vnum" id="speed-nodes">x—</p>
+        <p class="two__vlabel mono">NODES SPEEDUP</p>
+        <p class="two__vnum two__vnum--small" id="speed-time">x—</p>
+        <p class="two__vlabel mono">TIME SPEEDUP</p>
+      </div>
+      <div class="two__pane two__pane--bidir">
+        <p class="two__tag mono">BIDIRECTIONAL <span>TWO FRONTS</span></p>
+        <canvas class="two__canvas" id="viz-bidir" aria-hidden="true"></canvas>
+        <p class="two__count mono"><b id="count-bidir">0</b> NODES EXPANDED</p>
+      </div>
+    </div>
+    <p class="sr-only" id="two-sr"></p>
+    <div class="two__replay wrap" id="two-replay" hidden>
+      <p class="two__replay-label mono">REPLAY A PAIR</p>
+      <div class="two__replay-btns" id="two-replay-btns"></div>
+    </div>
+  </section>
+
+  <section class="scene scene--fin" id="fin" data-scene="5" data-scene-name="FIN">
+    <div class="wrap fin__grid">
+      <button class="flip" type="button" aria-expanded="false">
+        <span class="flip__inner">
+          <span class="flip__face flip__face--front mono">HOW IT WORKS</span>
+          <span class="flip__face flip__face--back">Articles are nodes, wiki links are directed edges. Redirects are merged into their targets, so a link to USA lands on United_States.</span>
+        </span>
+      </button>
+      <button class="flip" type="button" aria-expanded="false">
+        <span class="flip__inner">
+          <span class="flip__face flip__face--front mono">WHY IT IS FASTER</span>
+          <span class="flip__face flip__face--back">Plain BFS opens the graph outward from one end; the bidirectional search expands the smaller frontier on both ends and stops when the two whole-level searches meet.</span>
+        </span>
+      </button>
+      <button class="flip" type="button" aria-expanded="false">
+        <span class="flip__inner">
+          <span class="flip__face flip__face--front mono">LIMITS</span>
+          <span class="flip__face flip__face--back">Links are directed, and the dump's pagelinks include links that come from templates and navboxes. This is a snapshot of Simple English Wikipedia, not of the full English wiki.</span>
+        </span>
+      </button>
+    </div>
+    <p class="fin__credit mono">Data: Simple English Wikipedia dump, CC BY-SA. No claim beyond the measured runs.</p>
+    <div class="fin__mark" aria-hidden="true">SIX DEGREES</div>
+    <button class="btn btn--roll" id="btn-roll" type="button">ROLL AGAIN</button>
+    <p class="fin__end mono">FIN</p>
+  </section>
+
+</main>
+
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="vendor/ScrollTrigger.min.js"></script>
+<script defer src="vendor/lenis.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

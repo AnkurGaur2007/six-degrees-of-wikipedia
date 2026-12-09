@@ -1,0 +1,15 @@
+# build output
+target/
+
+# the real graph is 60 MB; build it from the Wikipedia dump instead
+data/simplewiki.graph
+
+# generated video and its render cache
+brag-output-*/
+.hyperframes/
+
+# chat attachments and editor files
+.cloud-attachments/
+.idea/
+.vscode/
+*.iml

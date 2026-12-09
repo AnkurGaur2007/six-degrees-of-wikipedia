@@ -1,0 +1,269 @@
+/* Viewfinder HUD. Blended layer reads on both themes; REC and the data badge are solid. */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none;
+  font-family: var(--font-mono);
+}
+
+.hud__blend {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: difference;
+  color: #fff;
+  font-size: var(--t-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hud__solid {
+  position: absolute;
+  inset: 0;
+  font-size: var(--t-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.rec {
+  position: absolute;
+  top: 34px;
+  left: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper);
+  font-size: 10px;
+}
+
+.rec__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rec);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rec) 30%, transparent);
+  animation: rec-blink 1.6s steps(1, end) infinite;
+}
+
+body.is-solving .rec__dot {
+  animation-duration: 0.53s;
+}
+
+@keyframes rec-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.hud__badge {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.hud__tl {
+  position: absolute;
+  top: 34px;
+  left: 78px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Left ruler: ticks + a marker bound to scroll progress. */
+.hud__rail {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hud__rail--left {
+  left: 22px;
+  width: 20px;
+  height: 42vh;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    currentColor 0 1px,
+    transparent 1px 12.5%
+  );
+  background-size: 10px 100%;
+  background-repeat: no-repeat;
+  background-position: left center;
+  opacity: 0.5;
+}
+
+.hud__rail--left::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: calc(var(--hud-progress, 0) * (100% - 8px));
+  width: 32px;
+  height: 2px;
+  background: var(--accent);
+  mix-blend-mode: normal;
+}
+
+.hud__rail--right {
+  right: 22px;
+  width: 44px;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+
+.hud__railtag {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+.hud__hist {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 15vh;
+  width: 100%;
+}
+
+.hud__hist span {
+  flex: 1 1 auto;
+  height: calc(var(--h, 0) * 100%);
+  min-height: 1px;
+  background: currentColor;
+  opacity: calc(0.2 + var(--h, 0) * 0.8);
+}
+
+.hud__cross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  opacity: 0.35;
+}
+
+.hud__focus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 80px;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, width, height;
+}
+
+.hud__focus::before,
+.hud__focus::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 1px solid inherit;
+  border-color: currentColor;
+  opacity: 0;
+}
+
+.hud__focus.is-locked {
+  border-color: var(--accent);
+  mix-blend-mode: normal;
+  border-color: var(--accent);
+}
+
+.hud__focus.is-locked .hud__focus-label {
+  opacity: 1;
+}
+
+.hud__focus-label {
+  position: absolute;
+  top: -16px;
+  left: -1px;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  mix-blend-mode: normal;
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+
+.hud__horizon {
+  position: absolute;
+  left: 8vw;
+  right: 8vw;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor 20%, currentColor 80%, transparent);
+  opacity: 0.18;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: center;
+}
+
+.hud__bracket {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  color: var(--paper);
+  opacity: 0.7;
+  mix-blend-mode: difference;
+}
+
+.hud__bracket--tl {
+  top: 20px;
+  left: 20px;
+}
+
+.hud__bracket--tr {
+  top: 20px;
+  right: 20px;
+}
+
+.hud__bracket--bl {
+  bottom: 20px;
+  left: 20px;
+}
+
+.hud__bracket--br {
+  bottom: 20px;
+  right: 20px;
+}
+
+body[data-theme="paper"] .hud__bracket {
+  color: var(--paper-ink);
+}
+
+@media (max-width: 900px) {
+  .hud__rail,
+  .hud__horizon {
+    display: none;
+  }
+
+  .hud__focus {
+    width: 84px;
+    height: 56px;
+  }
+
+  .hud__badge {
+    top: 64px;
+    font-size: 9px;
+  }
+}

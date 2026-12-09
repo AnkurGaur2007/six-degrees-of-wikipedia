@@ -1,0 +1,494 @@
+/* The clapperboard solver: form, filmstrip, lab table. */
+
+.scene--slate {
+  padding-block: var(--s6);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.clapper {
+  height: 44px;
+  overflow: hidden;
+  margin-bottom: var(--s4);
+}
+
+.clapper__bar {
+  height: 100%;
+  border: 1px solid var(--paper);
+  background-image: repeating-linear-gradient(
+    112deg,
+    var(--paper) 0 22px,
+    var(--ink) 22px 44px
+  );
+  transform: rotate(-12deg) translateY(-6px);
+  transform-origin: left bottom;
+}
+
+.slate__title {
+  margin-top: var(--s2);
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.slate__form {
+  margin-top: var(--s4);
+  display: grid;
+  grid-template-columns: 1fr 1fr 120px;
+  gap: var(--s3);
+  align-items: end;
+  border-block: 1px solid var(--hair);
+  padding-block: var(--s4);
+}
+
+.field {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.field label {
+  color: var(--dim);
+}
+
+/* The two article inputs are the point of the page, so they are drawn as boxes
+   with an accent edge, a lit label and a visible caret rather than as bare rules. */
+.field input,
+.select {
+  width: 100%;
+  padding: var(--s3) var(--s3) var(--s3) var(--s4);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--paper) 6%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--t-md);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  border-radius: 0;
+  caret-color: var(--accent);
+  transition: border-color 0.15s linear, background-color 0.15s linear;
+}
+
+.field input::placeholder {
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+.field input:hover {
+  border-color: var(--accent);
+}
+
+.field input:focus-visible,
+.select:focus-visible {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Label sits on the box edge so the field reads as a target, not a divider. */
+.field {
+  position: relative;
+}
+
+.field label {
+  color: var(--accent);
+  letter-spacing: 0.22em;
+}
+
+.field--depth input {
+  border-color: var(--hair);
+  padding-inline: var(--s2);
+  text-align: center;
+}
+
+.field--depth input {
+  font-size: var(--t-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.slate__buttons {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.btn--shuffle {
+  color: var(--signal);
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+}
+
+.btn:hover.btn--shuffle,
+.btn:focus-visible.btn--shuffle {
+  color: var(--ink);
+}
+
+.select {
+  width: auto;
+  min-width: 88px;
+  padding: var(--s2);
+  border: 1px solid var(--hair);
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+}
+
+.slate__hint {
+  margin-top: var(--s3);
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.7;
+}
+
+.slate__hint.is-error {
+  color: var(--rec);
+}
+
+.slate__results {
+  margin-top: var(--s5);
+  display: grid;
+  gap: var(--s5);
+}
+
+/* Result status line */
+.result__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 1px solid var(--hair);
+  padding-top: var(--s2);
+}
+
+.result__title {
+  font-family: var(--font-display);
+  font-size: var(--t-md);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.result__status {
+  color: var(--signal);
+}
+
+.result__status--warn {
+  color: var(--accent);
+}
+
+/* Verdict strip above the filmstrip: the numbers a reader looks for first. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+  border: 1px solid color-mix(in srgb, var(--signal) 45%, transparent);
+  padding: var(--s3) var(--s4);
+}
+
+.summary__cell {
+  display: grid;
+  gap: 2px;
+}
+
+.summary__num {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 0.9;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary__num small {
+  font-family: var(--font-mono);
+  font-size: 0.28em;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  margin-left: 4px;
+}
+
+.summary__label {
+  color: var(--dim);
+  letter-spacing: 0.18em;
+}
+
+/* Travelling dot that walks the hop line as the frames light up. */
+.strip-dot {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transform: translate(-50%, -30%);
+  pointer-events: none;
+}
+
+/* Filmstrip */
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(210px, 1fr);
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block: var(--s3);
+  counter-reset: hop;
+}
+
+.frame {
+  position: relative;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s2);
+  min-height: 220px;
+  padding: var(--s3) var(--s3) var(--s2);
+  margin-right: -1px;
+  border: 1px solid var(--hair);
+  background-image:
+    radial-gradient(circle at 10px 50%, var(--ink) 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 10px) 50%, var(--ink) 4px, transparent 4.5px);
+  background-repeat: repeat-y;
+  background-size: 100% 26px;
+}
+
+.frame__n {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.frame__deg {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 4vw, 3.6rem);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.frame__deg small {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  display: block;
+  color: var(--dim);
+}
+
+.frame__title {
+  font-size: var(--t-sm);
+  line-height: 1.4;
+  text-transform: none;
+  word-break: break-word;
+}
+
+.frame__title a {
+  text-decoration-color: var(--signal);
+}
+
+.frame__note {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.frame.is-last {
+  border-color: var(--signal);
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+
+.strip-wrap {
+  position: relative;
+}
+
+.strip-connector {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  width: 100%;
+  height: 2px;
+  overflow: visible;
+  color: var(--accent);
+  opacity: 0.6;
+}
+
+.result__note,
+.result__warn {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: none;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
+.result__warn {
+  color: var(--accent);
+  border-left: 2px solid var(--accent);
+  padding-left: var(--s2);
+}
+
+.result__muted {
+  color: var(--dim);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--hair);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lab--dark {
+  border-top-color: var(--hair);
+  color: var(--paper);
+}
+
+.lab--dark summary {
+  color: var(--dim);
+}
+
+.lab--dark th,
+.lab--dark td {
+  border-bottom-color: color-mix(in srgb, var(--paper) 12%, transparent);
+}
+
+.lab--dark th {
+  color: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+
+.lab__tables {
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: 1fr 1fr;
+}
+
+.lab__tables h4 {
+  margin: 0 0 var(--s2);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.18em;
+  font-weight: 400;
+}
+
+.lab__tables h4 span {
+  color: var(--accent);
+}
+
+.lab__tables h4 small {
+  color: var(--signal);
+  margin-left: var(--s2);
+}
+
+.estimate {
+  margin-top: var(--s3);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.9;
+  color: var(--dim);
+}
+
+/* Loading + empty states */
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.16em;
+  color: var(--dim);
+}
+
+.loading__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  animation: pulse 0.9s steps(2, end) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.retry {
+  margin-top: var(--s2);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .slate__form {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    padding-inline: var(--s3);
+  }
+
+  .lab__tables {
+    grid-template-columns: 1fr;
+  }
+
+  .strip {
+    grid-auto-columns: minmax(180px, 78vw);
+  }
+}
+
+/* Copy button under the result head: one line of text for a message. */
+.btn--copy {
+  color: var(--signal);
+  border-color: color-mix(in srgb, var(--signal) 45%, transparent);
+  letter-spacing: 0.16em;
+}
+
+.btn--copy:hover,
+.btn--copy:focus-visible {
+  color: var(--ink);
+  background: var(--signal);
+}
+
+/* A second chain of the same length, shown as one readable line. */
+.alt-chain {
+  border-left: 2px solid color-mix(in srgb, var(--signal) 55%, transparent);
+  padding-left: var(--s3);
+}
+
+.alt-chain__label {
+  color: var(--dim);
+  letter-spacing: 0.18em;
+}
+
+.alt-chain__path {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: var(--paper);
+}

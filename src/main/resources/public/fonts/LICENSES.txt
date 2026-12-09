@@ -1,0 +1,17 @@
+Self-hosted fonts
+=================
+
+anton-latin-400-normal.woff2
+  Anton (400, latin subset)
+  Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+  License: SIL Open Font License, Version 1.1 — https://openfontlicense.org/
+  Source: npm package @fontsource/anton@5.3.1 (files/anton-latin-400-normal.woff2, unmodified).
+
+jetbrains-mono-latin-400-normal.woff2
+jetbrains-mono-latin-700-normal.woff2
+  JetBrains Mono (400 and 700, latin subset)
+  Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+  License: SIL Open Font License, Version 1.1 — https://openfontlicense.org/
+  Source: npm package @fontsource/jetbrains-mono@5.3.1 (latin files, unmodified).
+
+Body text uses the operating system UI font (system-ui); no other font files are shipped.

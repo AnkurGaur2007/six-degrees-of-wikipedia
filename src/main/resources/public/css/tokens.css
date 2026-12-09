@@ -1,0 +1,79 @@
+/* Design tokens: palette, fluid type scale, spacing, z-layers, self-hosted fonts. */
+
+@font-face {
+  font-family: "Anton";
+  src: url("../fonts/anton-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #07080a;
+  --paper: #efe9dc;
+  --paper-ink: #15130f;
+  --accent: #ff4d1c;
+  --signal: #3de8d0;
+  --rec: #ff2d2d;
+  --dim: rgba(239, 233, 220, 0.55);
+
+  --margin: 4vw;
+  --gutter: clamp(12px, 1.6vw, 26px);
+
+  --s1: clamp(6px, 0.6vw, 10px);
+  --s2: clamp(12px, 1.1vw, 18px);
+  --s3: clamp(20px, 1.8vw, 30px);
+  --s4: clamp(32px, 3vw, 52px);
+  --s5: clamp(52px, 5vw, 90px);
+  --s6: clamp(84px, 8vw, 150px);
+
+  --t-xs: clamp(0.68rem, 0.63rem + 0.18vw, 0.78rem);
+  --t-sm: clamp(0.8rem, 0.75rem + 0.2vw, 0.92rem);
+  --t-base: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  --t-md: clamp(1.3rem, 1.1rem + 0.9vw, 2rem);
+  --t-lg: clamp(2.2rem, 1.4rem + 3.4vw, 5rem);
+  --t-xl: clamp(3.4rem, 1.6rem + 7vw, 9rem);
+
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --z-star: 0;
+  --z-content: 10;
+  --z-grain: 40;
+  --z-letterbox: 60;
+  --z-hud: 70;
+  --z-modal: 80;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --hair: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+body {
+  --bg: var(--ink);
+  --fg: var(--paper);
+  background-color: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+body[data-theme="paper"] {
+  --bg: var(--paper);
+  --fg: var(--paper-ink);
+}

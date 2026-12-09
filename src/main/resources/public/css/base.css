@@ -1,0 +1,285 @@
+/* Reset, page frame, type defaults, shared utilities, preloader, letterbox, grain. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--t-base);
+  line-height: 1.45;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: var(--margin);
+  z-index: calc(var(--z-modal) + 1);
+  padding: var(--s2) var(--s3);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-120%);
+  transition: transform 0.2s var(--ease-expo);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.wrap {
+  padding-inline: var(--margin);
+}
+
+.kicker {
+  color: var(--accent);
+}
+
+.scenes {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.scene {
+  position: relative;
+}
+
+/* Buttons */
+.btn {
+  padding: var(--s2) var(--s3);
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: currentColor;
+}
+
+.btn:hover > span,
+.btn:focus-visible > span {
+  color: var(--bg);
+}
+
+.btn--action {
+  border-color: var(--accent);
+  color: var(--accent);
+  padding-inline: var(--s4);
+  font-weight: 700;
+}
+
+.btn:hover.btn--action,
+.btn:focus-visible.btn--action {
+  color: var(--bg);
+}
+
+.btn[disabled] {
+  cursor: progress;
+  opacity: 0.5;
+}
+
+/* Preloader */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.preloader.is-gone {
+  pointer-events: none;
+}
+
+/* The hidden attribute must win over the display rule above, or a page without
+   GSAP keeps an invisible full-screen layer that swallows every click. */
+.preloader[hidden] {
+  display: none;
+}
+
+.preloader__inner {
+  width: min(560px, 82vw);
+  display: grid;
+  gap: var(--s2);
+}
+
+.preloader__label {
+  color: var(--dim);
+}
+
+.preloader__counter {
+  font-size: clamp(3rem, 12vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.preloader__status {
+  color: var(--dim);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.preloader__error {
+  color: var(--rec);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.preloader__skip {
+  color: color-mix(in srgb, var(--paper) 35%, transparent);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.preloader__retry {
+  justify-self: start;
+  margin-top: var(--s2);
+  color: var(--paper);
+}
+
+.preloader__retry:hover {
+  color: var(--ink);
+}
+
+/* Letterbox */
+.letterbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-letterbox);
+  pointer-events: none;
+}
+
+.letterbox__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9vh;
+  background: var(--ink);
+  transform: scaleY(0);
+  will-change: transform;
+}
+
+.letterbox__bar--top {
+  top: 0;
+  transform-origin: top center;
+}
+
+.letterbox__bar--bottom {
+  bottom: 0;
+  transform-origin: bottom center;
+}
+
+/* Film grain: 256x256 noise canvas stretched over the viewport. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  width: 100%;
+  height: 100%;
+  opacity: 0.06;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+.starfield {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-star);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    display: none;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}

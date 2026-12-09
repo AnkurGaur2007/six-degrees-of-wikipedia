@@ -1,0 +1,443 @@
+/* Hero, premise, two-ways and fin layouts. */
+
+/* ---------- shared split type ---------- */
+.split__mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.split__char,
+.split__word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* ---------- S1 hero ---------- */
+.scene--hero {
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+}
+
+.hero__stage {
+  position: relative;
+  padding: var(--s5) var(--margin) var(--s4);
+  display: grid;
+  gap: var(--s3);
+}
+
+.hero__eyebrow {
+  color: var(--accent);
+}
+
+.logotype {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.78;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-kerning: none;
+  /* fitText sizes this to the visible column; any negative margin would push the
+     first and last glyph past the edge and clip them. */
+  margin-inline: 0;
+  max-width: 100%;
+  /* A nowrap grid item otherwise stretches its column to the full line width. */
+  min-width: 0;
+}
+
+.hero__tagline {
+  justify-self: end;
+  color: var(--dim);
+  letter-spacing: 0.42em;
+  text-transform: lowercase;
+  /* Letter-spacing leaves one extra gap after the last glyph; pull it back so the
+     word ends on the column edge instead of hanging past it. */
+  margin-inline-end: -0.42em;
+}
+
+.hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  justify-content: space-between;
+  align-items: end;
+  border-top: 1px solid var(--hair);
+  padding-top: var(--s2);
+}
+
+.hero__subline {
+  color: var(--dim);
+  max-width: 46ch;
+  line-height: 1.7;
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.hero__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--paper);
+}
+
+.hero__cue-line {
+  display: block;
+  width: 90px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left center;
+  animation: cue-pull 2.4s var(--ease-expo) infinite;
+}
+
+@keyframes cue-pull {
+  0% {
+    transform: scaleX(0.15);
+    opacity: 0.3;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.15);
+    opacity: 0.3;
+  }
+}
+
+.cut {
+  position: absolute;
+  inset: -2px;
+  background: var(--paper);
+  clip-path: circle(0% at 50% 55%);
+  pointer-events: none;
+}
+
+/* ---------- S2 premise ---------- */
+.scene--premise {
+  padding-block: var(--s6) var(--s6);
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.premise__q {
+  margin-top: var(--s3);
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.premise__stats {
+  position: relative;
+  margin-top: var(--s6);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+
+.premise__line {
+  position: absolute;
+  inset: -8% 0 auto;
+  width: 100%;
+  height: 130%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.premise__path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.stat {
+  position: relative;
+  display: grid;
+  gap: var(--s1);
+  padding-top: var(--s3);
+  border-top: 1px solid color-mix(in srgb, var(--paper-ink) 25%, transparent);
+}
+
+.stat__num {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  line-height: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__label {
+  color: color-mix(in srgb, var(--paper-ink) 60%, transparent);
+  line-height: 1.5;
+}
+
+.premise__note {
+  margin-top: var(--s4);
+  color: color-mix(in srgb, var(--paper-ink) 55%, transparent);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* ---------- S4 two ways ---------- */
+.scene--two {
+  padding-top: var(--s6);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.two__head {
+  display: grid;
+  gap: var(--s3);
+  padding-bottom: var(--s5);
+}
+
+.two__title {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  line-height: 0.92;
+  text-transform: uppercase;
+  max-width: 24ch;
+}
+
+.two__pair {
+  color: var(--signal);
+  letter-spacing: 0.1em;
+  text-transform: none;
+}
+
+.two__empty {
+  padding: 0 var(--margin) var(--s6);
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.two__split {
+  display: grid;
+  grid-template-columns: 1fr minmax(180px, 0.42fr) 1fr;
+  gap: var(--s3);
+  align-items: stretch;
+  min-height: 62vh;
+  padding-inline: var(--margin);
+}
+
+.two__pane {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px solid var(--hair);
+  min-height: 0;
+}
+
+.two__pane--bfs {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.two__pane--bidir {
+  color: var(--signal);
+  border-color: color-mix(in srgb, var(--signal) 45%, transparent);
+}
+
+.two__tag {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-weight: 700;
+}
+
+.two__tag span {
+  color: var(--dim);
+}
+
+.two__canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+}
+
+.two__count b {
+  font-size: var(--t-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.two__verdict {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s1);
+  text-align: center;
+}
+
+.two__vnum {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5vw, 4.6rem);
+  line-height: 0.9;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+}
+
+.two__vnum--small {
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  color: var(--paper);
+  margin-top: var(--s3);
+}
+
+.two__vlabel {
+  color: var(--dim);
+  font-size: 9px;
+}
+
+.two__replay {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: center;
+  padding-block: var(--s5) var(--s6);
+}
+
+.two__replay-label {
+  color: var(--dim);
+  margin-right: var(--s2);
+}
+
+.two__replay-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* ---------- S6 fin ---------- */
+.scene--fin {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  gap: var(--s4);
+  padding-block: var(--s6);
+}
+
+.fin__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3);
+}
+
+.flip {
+  position: relative;
+  height: 240px;
+  padding: 0;
+  border: 1px solid var(--hair);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  perspective: 900px;
+  text-align: left;
+}
+
+.flip__inner {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.6s var(--ease-expo);
+  transform-style: preserve-3d;
+}
+
+.flip[aria-expanded="true"] .flip__inner {
+  transform: rotateY(180deg);
+}
+
+/* Hover flips the card too, so reading the back needs no click. The click/keyboard
+   state above stays for touch screens and for anyone driving the page by keyboard. */
+@media (hover: hover) {
+  .flip:hover .flip__inner,
+  .flip:focus-visible .flip__inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.flip__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: var(--s2);
+  padding: var(--s3);
+  backface-visibility: hidden;
+  font-size: var(--t-sm);
+  line-height: 1.6;
+}
+
+.flip__face--front {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.flip__face--back {
+  transform: rotateY(180deg);
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+
+.fin__credit {
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.fin__mark {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 15vw, 14rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--paper);
+  text-stroke: 1px var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.btn--roll {
+  justify-self: start;
+  color: var(--paper);
+}
+
+.fin__end {
+  color: var(--accent);
+  letter-spacing: 0.5em;
+}
+
+@media (max-width: 900px) {
+  .premise__stats {
+    grid-template-columns: 1fr;
+    gap: var(--s3);
+  }
+
+  .premise__line {
+    display: none;
+  }
+
+  .two__split {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .two__verdict {
+    padding-block: var(--s3);
+    border-block: 1px solid var(--hair);
+  }
+
+  .fin__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flip {
+    height: 200px;
+  }
+
+}
