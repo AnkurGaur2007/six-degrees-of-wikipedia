@@ -286,17 +286,6 @@ All numbers below come from commands run in this workspace.
 - Streaming/parallel benchmark with per-phase breakdown.
 - A small phrasal index so suggestions rank by real popularity rather than in-degree alone.
 
-## Verified vs NOT verified
-
-Verified here: build, CLI (all commands), dump ingestion on the real Simple English dumps, title resolution, both solvers
-against each other on 4 graphs, the HTTP API on 3 graphs, the benchmark numbers above, and these UI behaviours in a real
-browser: the hero logotype fit at three widths, the five scenes in order, a solved pair (headline numbers, filmstrip,
-second chain, LAB DATA), the no-path note, and the two-ways pin (a 960 px trigger range at 1280x800).
-
-NOT verified here: running on a real Java 21 JVM (only 26.0.1 is installed; the jar targets 21), any wiki other than Simple
-English, frame rate on a weak GPU, and the rest of the QA list (mobile layout, reduced motion, focus square, theme cuts).
-
-
 **Credits.** GSAP 3.15.1 and ScrollTrigger 3.15.1 under the GreenSock Standard No-Charge License
 (https://gsap.com/standard-license); Lenis 1.3.30 under MIT (https://github.com/darkroomengineering/lenis). Anton and
 JetBrains Mono are SIL OFL 1.1 fonts served from @fontsource packages. Full notes: `public/vendor/LICENSES.txt` and
