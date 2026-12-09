@@ -296,56 +296,8 @@ second chain, LAB DATA), the no-path note, and the two-ways pin (a 960 px trigge
 NOT verified here: running on a real Java 21 JVM (only 26.0.1 is installed; the jar targets 21), any wiki other than Simple
 English, frame rate on a weak GPU, and the rest of the QA list (mobile layout, reduced motion, focus square, theme cuts).
 
-## UI tour
-
-Serve any graph and open `http://127.0.0.1:8080/`: the page needs nothing but that server (no build step, no CDN, no
-network access). GSAP + ScrollTrigger and Lenis are vendored under `public/vendor/`, the two fonts under `public/fonts/`,
-and every byte of data comes from the five JSON endpoints it calls.
-
-**S1 · Intro.** The logotype is set in Anton on one line, fitted edge to edge by `fitText`, and revealed letter by letter
-out of overflow masks. The tagline, the real subline (`<graph> / n articles / n links`) and a SCROLL cue sit under it.
-On a desktop pointer the letters lift with a distance falloff. Scrolling pins the section for 120 %: the letters split up
-and down with blur, the letterbox bars grow to a 2.39:1 frame, the tunnel behind them dollies forward, then a paper circle
-opens through the frame and the document turns paper-coloured.
-
-**S2 · Premise.** On paper, the question "how many clicks between any two articles?" brightens character by character
-under the scroll, three stat blocks count up the real `nodes`, `edges` and `avgOutDegree` from `/api/info`, and an SVG
-line draws between them. The theme returns to ink at the end.
-
-**S3 · Slate.** The solver sits right after the question, because it is the point of the page. The clapperboard: a
-striped bar claps on ACTION, FROM/TO carry datalist suggestions from `/api/suggest`, DEPTH is bounded 1..20, SHUFFLE
-draws a `/api/random-pair` pair at the chosen distance. The two article inputs are drawn as accent-bordered boxes, not
-bare underlines. A result opens with three headline numbers — clicks found, bidirectional and BFS median time, nodes
-speedup — then a filmstrip of hop frames (sprocket edges, degree numbers, wiki links in a new tab, redirect notes) that
-lights up hop by hop while a dot walks the connector. Below it: a LAB DATA panel with both level tables and a labelled
-branching-factor estimate. Errors are readable: unknown title lists clickable suggestions, no-path and same-article states are spelled
-out, a stopped server offers RETRY. COPY CHAIN puts the chain on the clipboard as one line, a SECOND CHAIN line shows
-another shortest chain of the same length when one exists (chains of up to 5 hops), and the pair is written into the
-URL, so a reload or a pasted link solves it again.
-
-**S4 · Two ways.** A 120 % pin on desktop (stacked and unpinned on mobile) splits the screen: standard BFS draws orange
-concentric rings from one centre, bidirectional search draws cyan rings from both ends. Ring dots and labels use the real
-per-level `frontierSize` from `/api/showcase`, the two counters climb to the real `nodesExpanded`, and the closing numerals
-are the real node and time speedups. Three REPLAY buttons animate their pair again in 2.5 s. On a graph without a
-showcase the section shows a compact card instead and skips the pin.
-
-**S5 · Fin.** Three flip cards (hover flips them; click, Enter, Space and tap also toggle, for touch and keyboard) explain the model, the speedup argument and the limits, followed
-by a filled-data credit for the Simple English Wikipedia dump (CC BY-SA), an outlined logotype, ROLL AGAIN and FIN.
-
-**HUD.** A mixed-blend viewfinder sits over every scene: REC dot and 24 fps timecode, data badge for the graph source,
-a scroll ruler and a velocity histogram, a pointer-following focus square that locks onto interactive elements, and a
-horizon that tilts with the pointer. It is `aria-hidden` and pointer-transparent; every real fact it shows also appears
-in page text.
-
-**Motion switch.** `?calm=1` (or the OS reduce-motion setting) removes Lenis smoothing, scrubs, grain and starfield
-motion, keeps one still starfield frame, and leaves all content readable with real data in place.
 
 **Credits.** GSAP 3.15.1 and ScrollTrigger 3.15.1 under the GreenSock Standard No-Charge License
 (https://gsap.com/standard-license); Lenis 1.3.30 under MIT (https://github.com/darkroomengineering/lenis). Anton and
 JetBrains Mono are SIL OFL 1.1 fonts served from @fontsource packages. Full notes: `public/vendor/LICENSES.txt` and
 `public/fonts/LICENSES.txt`. Nothing else is loaded at runtime.
-
-**Known visual limitations.** Layout and motion were checked in a browser at 1281x800, 1600x560 and 390x800, but not on
-every screen size, not on Safari, and not on a weak GPU: the frame-rate claim is not made at all. The starfield is
-decoration, not the real graph. Pinned sections are the most likely place for jank, and Safari's `mix-blend-mode` on fixed
-layers is worth a look. The rest of the QA list (mobile layout, reduced motion, focus square) is still unchecked.
